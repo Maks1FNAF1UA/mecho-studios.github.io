@@ -2,16 +2,36 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>My GitHub Site</title>
+  <style>
+    .popup {
+      position: fixed;
+      background: white;
+      border: 2px solid black;
+      padding: 15px 25px;
+      font-family: sans-serif;
+      font-weight: bold;
+      box-shadow: 4px 4px 0px black;
+    }
+  </style>
 </head>
 <body>
-  <h1>Press Enter on your keyboard</h1>
+  <h1>Press Enter</h1>
 
   <script>
+    let running = false;
+
     document.addEventListener("keydown", function(event) {
-      if (event.key === "Enter") {
-        alert('67');
+      if (event.key === "Enter" && !running) {
+        running = true;
+        setInterval(() => {
+          const box = document.createElement("div");
+          box.className = "popup";
+          box.textContent = "67";
+          box.style.left = Math.random() * 80 + "vw";
+          box.style.top = Math.random() * 80 + "vh";
+          document.body.appendChild(box);
+        }, 200);
       }
     });
   </script>
