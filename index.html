@@ -1,7 +1,145 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8">
-  <title>Mecho studios</title>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#090a0f">
+  <meta name="description" content="MechoClient — customizable Minecraft visuals, HUD, weapon cosmetics, and first-person hand editor for Fabric.">
+  <meta property="og:title" content="MechoClient — Visuals, your way">
+  <meta property="og:description" content="A customizable client-side visuals and cosmetics mod for Minecraft 26.3.">
+  <meta property="og:image" content="src/main/resources/assets/mechoclient/icon.png">
+  <title>MechoClient — Visuals, your way</title>
+  <link rel="icon" type="image/png" href="src/main/resources/assets/mechoclient/icon.png">
+  <style>
+    :root{color-scheme:dark;--bg:#090a0f;--panel:#11131c;--panel2:#171a25;--line:#282b38;--text:#f2f1f5;--muted:#9a9daf;--red:#ff101b;--pink:#ff2b7a;--blue:#8e83ff;--radius:18px}
+    *{box-sizing:border-box}
+    html{scroll-behavior:smooth}
+    body{margin:0;background:radial-gradient(ellipse at 74% 8%,#21111b 0,transparent 34%),radial-gradient(ellipse at 7% 50%,#12152a 0,transparent 38%),var(--bg);color:var(--text);font:16px/1.6 Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif}
+    a{color:inherit;text-decoration:none}
+    .wrap{width:min(1120px,calc(100% - 40px));margin:auto}
+    .topbar{height:74px;display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid #ffffff10}
+    .brand{display:flex;align-items:center;gap:12px;font-weight:800;letter-spacing:.04em}
+    .brand img{width:38px;height:38px;border-radius:10px;object-fit:cover;background:#000}
+    .brand span{color:var(--red)}
+    nav{display:flex;align-items:center;gap:28px;color:var(--muted);font-size:14px}
+    nav a:hover,.text-link:hover{color:white}
+    .language{border:1px solid var(--line);border-radius:999px;background:#ffffff08;color:var(--text);padding:8px 13px;cursor:pointer;font:inherit;font-size:13px}
+    .hero{min-height:570px;display:grid;grid-template-columns:1.08fr .92fr;align-items:center;gap:48px;padding:70px 0 84px}
+    .eyebrow{display:inline-flex;align-items:center;gap:9px;color:#ff8790;font-size:12px;font-weight:800;letter-spacing:.17em;text-transform:uppercase}
+    .eyebrow:before{content:"";width:22px;height:2px;background:var(--red)}
+    h1{font-size:clamp(48px,7vw,84px);line-height:.98;letter-spacing:-.065em;margin:19px 0 21px}
+    h1 .glow{color:var(--red);text-shadow:0 0 34px #ff101b55}
+    .lead{max-width:570px;color:#b8bac8;font-size:18px;line-height:1.7}
+    .actions{display:flex;flex-wrap:wrap;gap:12px;margin-top:30px}
+    .button{display:inline-flex;justify-content:center;align-items:center;gap:10px;min-height:48px;padding:0 19px;border-radius:11px;font-weight:750;font-size:14px;transition:transform .18s,filter .18s}
+    .button:hover{transform:translateY(-2px);filter:brightness(1.12)}
+    .primary{background:linear-gradient(105deg,#ff101b,#e91e63);color:white;box-shadow:0 10px 32px #ff101b30}
+    .secondary{background:#ffffff08;border:1px solid #ffffff21}
+    .release-note{font-size:12px;color:#777b8f;margin-top:14px}
+    .hero-art{position:relative;display:grid;place-items:center;min-height:370px}
+    .hero-art:before{content:"";position:absolute;width:min(390px,85vw);aspect-ratio:1;border-radius:50%;background:#ff14201c;filter:blur(58px)}
+    .hero-art img{position:relative;width:min(390px,85vw);aspect-ratio:1;object-fit:contain;filter:drop-shadow(0 26px 52px #000b);animation:float 6s ease-in-out infinite}
+    @keyframes float{50%{transform:translateY(-9px)}}
+    .hero-chip{position:absolute;right:2%;bottom:14%;border:1px solid #ffffff20;background:#11131cd9;backdrop-filter:blur(12px);padding:10px 14px;border-radius:12px;color:#d9dae4;font-size:12px}
+    .section{padding:72px 0}
+    .section-head{display:flex;justify-content:space-between;align-items:end;gap:20px;margin-bottom:26px}
+    .kicker{color:#ff7580;font-weight:750;text-transform:uppercase;letter-spacing:.14em;font-size:11px}
+    h2{font-size:clamp(30px,4vw,42px);letter-spacing:-.04em;line-height:1.1;margin:8px 0 0}
+    .section-copy{max-width:470px;color:var(--muted);margin:0}
+    .grid{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
+    .card{min-height:164px;padding:21px;border-radius:var(--radius);border:1px solid var(--line);background:linear-gradient(145deg,#161823,#0e1018);transition:border-color .2s,transform .2s}
+    .card:hover{border-color:#ff344a88;transform:translateY(-3px)}
+    .icon{width:36px;height:36px;border-radius:10px;display:grid;place-items:center;background:#ff17251a;color:#ff5965;font-weight:900;font-size:17px}
+    .card h3{margin:15px 0 5px;font-size:16px}
+    .card p{margin:0;color:var(--muted);font-size:13px;line-height:1.65}
+    .feature-band{margin-top:24px;padding:27px;border:1px solid #393144;border-radius:var(--radius);background:linear-gradient(110deg,#25131c,#13141e 60%,#121427);display:flex;align-items:center;justify-content:space-between;gap:24px}
+    .feature-band h3{font-size:20px;margin:0 0 5px}.feature-band p{margin:0;color:var(--muted);font-size:14px}
+    .pill{white-space:nowrap;border:1px solid #ff425855;color:#ff8790;padding:7px 11px;border-radius:999px;font-size:12px;font-weight:700}
+    .install{display:grid;grid-template-columns:1fr 1fr;gap:18px}
+    .install-card{border:1px solid var(--line);border-radius:var(--radius);background:var(--panel);padding:25px}
+    .install-card h3{margin:0 0 14px;font-size:18px}
+    .steps{padding:0;margin:0;list-style:none;counter-reset:step}
+    .steps li{counter-increment:step;position:relative;padding:0 0 14px 39px;color:#c5c6d0;font-size:14px}
+    .steps li:last-child{padding-bottom:0}
+    .steps li:before{content:counter(step);position:absolute;left:0;top:-1px;width:25px;height:25px;border:1px solid #ff425866;border-radius:8px;display:grid;place-items:center;color:#ff7f87;font-size:12px;font-weight:800}
+    .requirements{display:flex;flex-wrap:wrap;gap:8px;margin-top:16px}
+    .requirements span{background:#ffffff09;border:1px solid #ffffff12;border-radius:8px;padding:7px 10px;color:#b9bbca;font-size:12px}
+    .faq{display:grid;grid-template-columns:repeat(2,1fr);gap:12px}
+    details{background:var(--panel);border:1px solid var(--line);border-radius:13px;padding:16px 18px}
+    summary{cursor:pointer;font-size:14px;font-weight:700}
+    details p{color:var(--muted);font-size:13px;margin:11px 0 0}
+    footer{border-top:1px solid #ffffff12;padding:25px 0 38px;color:#85899a;font-size:12px}
+    .foot{display:flex;justify-content:space-between;gap:20px;align-items:center}
+    .foot strong{color:#d8d9e2}
+    .lang-uk{display:none}
+    body.ua .lang-en{display:none}body.ua .lang-uk{display:initial}
+    .block.lang-uk{display:none}body.ua .block.lang-uk{display:block}body.ua .block.lang-en{display:none}
+    @media(max-width:800px){.hero{grid-template-columns:1fr;text-align:center;padding:56px 0 62px;gap:10px}.hero .eyebrow{justify-content:center}.lead{margin:auto}.actions{justify-content:center}.hero-art{min-height:300px}.hero-chip{right:7%;bottom:7%}.grid{grid-template-columns:repeat(2,1fr)}nav{gap:15px}}
+    @media(max-width:560px){.wrap{width:min(100% - 28px,1120px)}.topbar{height:64px}.brand{gap:8px}.brand img{width:32px;height:32px}nav a{display:none}.hero{min-height:0;padding:52px 0 38px}h1{font-size:56px}.lead{font-size:16px}.hero-art{min-height:250px}.hero-art img{width:min(300px,82vw)}.section{padding:48px 0}.section-head{display:block}.section-copy{margin-top:12px}.grid,.install,.faq{grid-template-columns:1fr}.card{min-height:142px}.feature-band{align-items:flex-start;flex-direction:column}.foot{align-items:flex-start;flex-direction:column}}
+    @media(prefers-reduced-motion:reduce){*,*:before,*:after{scroll-behavior:auto!important;animation:none!important;transition:none!important}}
+  </style>
 </head>
+<body>
+  <header class="wrap topbar">
+    <a class="brand" href="#top" aria-label="MechoClient home"><img src="src/main/resources/assets/mechoclient/icon.png" alt="MechoClient logo"><span>MECHO</span>CLIENT</a>
+    <nav><a href="#features"><span class="lang-en">Features</span><span class="lang-uk">Можливості</span></a><a href="#install"><span class="lang-en">Install</span><span class="lang-uk">Встановлення</span></a><button class="language" id="language" type="button" aria-label="Switch language">UA / EN</button></nav>
+  </header>
+
+  <main id="top">
+    <section class="wrap hero">
+      <div>
+        <div class="eyebrow">Minecraft 26.3 · Fabric</div>
+        <h1>Visuals,<br><span class="glow">your way.</span></h1>
+        <p class="lead lang-en">Make your Minecraft interface yours with expressive visuals, custom weapon cosmetics, a movable HUD, and first-person hand controls.</p>
+        <p class="lead lang-uk">Налаштуй Minecraft під себе: виразні візуали, косметика зброї, рухомий HUD та керування руками від першої особи.</p>
+        <div class="actions">
+          <!-- Replace YOUR_USERNAME/YOUR_REPOSITORY with the GitHub repository URL before publishing. -->
+          <a class="button primary" id="download" href="https://github.com/YOUR_USERNAME/YOUR_REPOSITORY/releases/latest" target="_blank" rel="noopener"><span class="lang-en">↓ &nbsp; Get the mod</span><span class="lang-uk">↓ &nbsp; Завантажити мод</span></a>
+          <a class="button secondary" href="#features"><span class="lang-en">Explore visuals &nbsp; ↓</span><span class="lang-uk">Переглянути функції &nbsp; ↓</span></a>
+        </div>
+        <div class="release-note"><span class="lang-en">Current build: 1.6ALPHA · Client-side · Fabric</span><span class="lang-uk">Поточна версія: 1.6ALPHA · Клієнтський мод · Fabric</span></div>
+      </div>
+      <div class="hero-art"><img src="src/main/resources/assets/mechoclient/icon.png" alt="MechoClient red clock emblem"><div class="hero-chip">MECHOCLIENT&nbsp; / &nbsp;VISUALS</div></div>
+    </section>
+
+    <section class="wrap section" id="features">
+      <div class="section-head"><div><div class="kicker">The toolkit</div><h2 class="lang-en">A visual for every moment.</h2><h2 class="lang-uk">Візуали для кожної миті.</h2></div><p class="section-copy lang-en">Pick the effects you like, tune the colors, and move the HUD where it feels right.</p><p class="section-copy lang-uk">Обирай потрібні ефекти, налаштовуй кольори й розташовуй HUD як зручно.</p></div>
+      <div class="grid">
+        <article class="card"><div class="icon">◎</div><h3>TargetESP</h3><p class="lang-en">A textured ring follows the target without leaving a particle trail.</p><p class="lang-uk">Текстуроване кільце рухається за ціллю й не залишає шлейфу частинок.</p></article>
+        <article class="card"><div class="icon">◉</div><h3>Armor HUD</h3><p class="lang-en">See equipped armor and its remaining durability without opening inventory.</p><p class="lang-uk">Бач міцність екіпірованої броні без відкриття інвентарю.</p></article>
+        <article class="card"><div class="icon">✦</div><h3>RGB visuals</h3><p class="lang-en">Choose custom RGB colors for the menu theme and the screen-tint fog.</p><p class="lang-uk">Обирай довільні RGB-кольори для теми меню та екранного туману.</p></article>
+        <article class="card"><div class="icon">⚔</div><h3>Weapon cosmetics</h3><p class="lang-en">Arcane and Solar looks for swords, axes, pickaxes, spears, and maces.</p><p class="lang-uk">Стилі Arcane та Solar для мечів, сокир, кайл, списів і булав.</p></article>
+        <article class="card"><div class="icon">↗</div><h3>Movable HUD</h3><p class="lang-en">Reposition the watermark, target panel, compact fire, and armor display.</p><p class="lang-uk">Переміщуй watermark, панель цілі, малий вогонь і броню.</p></article>
+        <article class="card"><div class="icon">⌁</div><h3>Hand editor</h3><p class="lang-en">Adjust first-person hand position and size, then choose an attack animation style.</p><p class="lang-uk">Змінюй позицію й розмір рук від першої особи та обирай стиль анімації атаки.</p></article>
+      </div>
+      <div class="feature-band"><div><h3 class="lang-en">Convenience controls, on your keys.</h3><h3 class="lang-uk">Зручне керування на твоїх клавішах.</h3><p class="lang-en">Elytra swap, Totem Swapper, inventory sorting, Fullbright, Jump Circles, China Hat, Player Trails, and Kill Storm.</p><p class="lang-uk">Свап елітр, Totem Swapper, сортування інвентарю, Fullbright, Jump Circles, China Hat, Player Trails і Kill Storm.</p></div><span class="pill">CLIENT-SIDE VISUALS</span></div>
+    </section>
+
+    <section class="wrap section" id="install">
+      <div class="section-head"><div><div class="kicker">Get started</div><h2 class="lang-en">Install in a few steps.</h2><h2 class="lang-uk">Встановлення за кілька кроків.</h2></div><p class="section-copy lang-en">Use the mod file that matches your Minecraft and Fabric setup.</p><p class="section-copy lang-uk">Обери файл моду для своєї версії Minecraft і Fabric.</p></div>
+      <div class="install">
+        <div class="install-card"><h3 class="lang-en">Installation</h3><h3 class="lang-uk">Як встановити</h3><ol class="steps"><li class="lang-en">Install Fabric Loader for Minecraft 26.3.</li><li class="lang-uk">Встанови Fabric Loader для Minecraft 26.3.</li><li class="lang-en">Add Fabric API to the same game profile.</li><li class="lang-uk">Додай Fabric API до цього профілю гри.</li><li class="lang-en">Put the MechoClient jar in the profile's <code>mods</code> folder.</li><li class="lang-uk">Перемісти jar MechoClient у папку <code>mods</code> цього профілю.</li><li class="lang-en">Launch the Fabric profile and open the client menu with Right Shift.</li><li class="lang-uk">Запусти профіль Fabric і відкрий меню клієнта клавішею Right Shift.</li></ol></div>
+        <div class="install-card"><h3 class="lang-en">Requirements & settings</h3><h3 class="lang-uk">Вимоги й налаштування</h3><p class="lang-en" style="color:var(--muted);font-size:14px;margin:0">This is a client-side mod for Minecraft 26.3. It requires Fabric Loader and Fabric API. The mod stores your visual settings in the active game profile's config folder.</p><p class="lang-uk" style="color:var(--muted);font-size:14px;margin:0">Це клієнтський мод для Minecraft 26.3. Потрібні Fabric Loader і Fabric API. Налаштування зберігаються у папці config активного профілю гри.</p><div class="requirements"><span>Minecraft 26.3</span><span>Fabric Loader</span><span>Fabric API</span><span>Client-side</span></div></div>
+      </div>
+    </section>
+
+    <section class="wrap section">
+      <div class="section-head"><div><div class="kicker">Good to know</div><h2 class="lang-en">Quick answers.</h2><h2 class="lang-uk">Коротко про головне.</h2></div></div>
+      <div class="faq">
+        <details><summary class="lang-en">Where are my settings saved?</summary><summary class="lang-uk">Де зберігаються налаштування?</summary><p class="lang-en">In <code>config/mechoclient-hud.properties</code> inside the Minecraft game profile.</p><p class="lang-uk">У файлі <code>config/mechoclient-hud.properties</code> активного профілю Minecraft.</p></details>
+        <details><summary class="lang-en">Does the mod change server gameplay?</summary><summary class="lang-uk">Чи змінює мод ігрову логіку сервера?</summary><p class="lang-en">Visual effects and hand animations are client-side. Inventory controls use normal Minecraft container interactions.</p><p class="lang-uk">Візуали й анімації рук працюють на клієнті. Керування інвентарем використовує звичайну взаємодію з контейнерами Minecraft.</p></details>
+      </div>
+    </section>
+  </main>
+
+  <footer><div class="wrap foot"><div><strong>MECHOCLIENT</strong> <span>· Visuals, your way.</span></div><div>Minecraft and Fabric are trademarks of their respective owners.</div></div></footer>
+  <script>
+    const languageButton = document.getElementById('language');
+    languageButton.addEventListener('click', () => {
+      const ua = document.body.classList.toggle('ua');
+      document.documentElement.lang = ua ? 'uk' : 'en';
+      languageButton.textContent = ua ? 'EN / UA' : 'UA / EN';
+    });
+  </script>
+</body>
 </html>
